@@ -31,6 +31,7 @@ import {
 	registerCustomFontsInFormatDialog,
 	withCustomFontFamilies,
 } from "@/lib/spreadjs/designer-fonts";
+import { withUnsupportedRibbonItemsRemoved } from "@/lib/spreadjs/designer-ribbon";
 import { getLocaleConfig, type AppLocale } from "@/lib/i18n";
 import { useTranslation } from "@/lib/i18n/react";
 
@@ -97,10 +98,12 @@ function readDesignerResourceObject(): object {
 function createDesignerConfig(spreadDesigner: DesignerNamespace) {
 	// 格式对话框是全局模板，注册一次即可；字体列表本身做了去重
 	registerCustomFontsInFormatDialog(spreadDesigner);
-	return withCustomFontFamilies(spreadDesigner, {
-		...spreadDesigner.DefaultConfig,
-		fileMenu: undefined,
-	});
+	return withUnsupportedRibbonItemsRemoved(
+		withCustomFontFamilies(spreadDesigner, {
+			...spreadDesigner.DefaultConfig,
+			fileMenu: undefined,
+		}),
+	);
 }
 
 async function ensureRuntimeLocale(locale: AppLocale): Promise<void> {
